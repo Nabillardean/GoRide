@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GoRide</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body { background: #f5f5f5; overflow: hidden; }
+    
+    /* Splash Screen */
+    #splash {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: white; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; z-index: 1000;
+      animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .logo {
+      width: 120px; height: 120px;
+      background: #00C853; border-radius: 50%; display: flex;
+      justify-content: center; align-items: center; margin-bottom: 24px;
+    }
+    .logo span {
+      font-size: 48px; font-weight: bold; color: white;
+    }
+    .logo-text {
+      font-size: 28px; font-weight: bold; color: #00C853;
+      margin-top: 8px;
+    }
+
+    /* Login Screen */
+    #login {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: white; display: none; flex-direction: column;
+      justify-content: center; align-items: center; padding: 20px;
+      z-index: 900;
+    }
+    .login-box {
+      text-align: center; width: 90%; max-width: 350px;
+    }
+    .login-box h2 {
+      color: #00C853; margin-bottom: 24px; font-size: 24px;
+    }
+    .login-box input {
+      width: 100%; padding: 14px; border: 1px solid #ccc;
+      border-radius: 8px; font-size: 18px; margin-bottom: 16px;
+      text-align: center;
+    }
+    .login-box button {
+      width: 100%; padding: 14px; background: #00C853;
+      color: white; border: none; border-radius: 8px;
+      font-size: 18px; font-weight: bold; cursor: pointer;
+    }
+    .login-box button:hover { background: #00A643; }
+
+    /* Main App */
+    #app {
+      display: none; padding: 20px;
+    }
+    .container {
+      max-width: 600px; margin: 0 auto; background: white;
+      border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 24px;
+    }
+    h1 {
+      text-align: center; color: #00C853; margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px;
+    }
+    h1 span { font-size: 28px; }
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block; margin-bottom: 6px; font-weight: 600;
+      color: #333;
+    }
+    input[type="text"] {
+      width: 100%; padding: 12px; border: 1px solid #ccc;
+      border-radius: 8px; font-size: 16px;
+    }
+    .payment-options {
+      display: flex; gap: 12px; margin: 16px 0 24px;
+    }
+    .payment-btn {
+      flex: 1; padding: 12px; border: 2px solid #ddd;
+      border-radius: 8px; background: white;
+      text-align: center; font-weight: bold;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .payment-btn.active {
+      border-color: #00C853;
+      background: #f0f9f0;
+      color: #00C853;
+    }
+    button.main-btn {
+      width: 100%; padding: 14px; background: #00C853;
+      color: white; border: none; border-radius: 8px;
+      font-size: 16px; font-weight: bold; cursor: pointer;
+      margin-top: 10px;
+    }
+    button.main-btn:hover { background: #00A643; }
+    #result {
+      margin-top: 24px; padding: 16px; background: #f0f9f0;
+      border-radius: 8px; display: none; border-left: 4px solid #00C853;
+    }
+    #tracking, #payment-status, #chat-section {
+      margin-top: 20px; display: none;
+    }
+    .progress-bar {
+      height: 20px; background: #e0e0e0; border-radius: 10px;
+      overflow: hidden; margin-top: 10px;
+    }
+    .progress {
+      height: 100%; background: #00C853; width: 0%;
+      transition: width 0.5s;
+    }
+    .driver-info {
+      margin-top: 12px; font-size: 14px; color: #444;
+    }
+    .payment-status {
+      padding: 16px; border-radius: 8px; text-align: center;
+      font-weight: bold; margin-top: 16px;
+    }
+    .status-success { background: #e8f5e9; color: #2e7d32; }
+    .status-waiting { background: #fff8e1; color: #f57f17; }
+
+    /* Chat */
+    #chat-section {
+      border: 1px solid #eee; border-radius: 8px;
+      background: #fafafa;
+    }
+    #chat-header {
+      padding: 10px; background: #00C853; color: white;
+      border-radius: 8px 8px 0 0; text-align: center;
+      font-weight: bold;
+    }
+    #chat-box {
+      height: 150px; overflow-y: auto; padding: 10px;
+      display: flex; flex-direction: column;
+    }
+    .message {
+      max-width: 80%; padding: 8px 12px; margin-bottom: 8px;
+      border-radius: 12px; word-wrap: break-word;
+    }
+    .sent {
+      background: #00C853; color: white; align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .received {
+      background: #e0e0e0; color: #333; align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    #chat-input-container {
+      display: flex; padding: 8px;
+      background: white; border-top: 1px solid #eee;
+      border-radius: 0 0 8px 8px;
+    }
+    #chat-input {
+      flex: 1; padding: 8px; border: 1px solid #ccc;
+      border-radius: 20px; margin-right: 8px;
+    }
+    #send-btn {
+      background: #00C853; color: white; border: none;
+      border-radius: 50%; width: 36px; height: 36px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="logo">
+      <span>🚲</span>
+    </div>
+    <div class="logo-text">GoRide</div>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="login">
+    <div class="login-box">
+      <h2>Masukkan Nomor HP</h2>
+      <p style="color:#666; margin-bottom:16px; font-size:14px;">
+        Nomor yang terdaftar di akun Gojek Anda
+      </p>
+      <input type="tel" id="phone" placeholder="Contoh: 081234567890" maxlength="13" />
+      <button onclick="login()">Lanjutkan</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app">
+    <div class="container">
+      <h1><span>🚲</span> GoRide</h1>
+      <div class="form-group">
+        <label for="pickup">Lokasi Jemput</label>
+        <input type="text" id="pickup" placeholder="Contoh: Jl. Sudirman No. 10" />
+      </div>
+      <div class="form-group">
+        <label for="destination">Lokasi Tujuan</label>
+        <input type="text" id="destination" placeholder="Contoh: Stasiun Gambir" />
+      </div>
+      
+      <label>Metode Pembayaran</label>
+      <div class="payment-options">
+        <div class="payment-btn active" id="cash-btn" onclick="selectPayment('cash')">Cash</div>
+        <div class="payment-btn" id="qris-btn" onclick="selectPayment('qris')">QRIS</div>
+      </div>
+
+      <button class="main-btn" onclick="bookRide()">Pesan GoRide</button>
+
+      <div id="result"></div>
+      <div id="tracking">
+        <h3>Tracking Perjalanan</h3>
+        <div class="driver-info" id="driverInfo"></div>
+        <div class="progress-bar"><div class="progress" id="progress"></div></div>
+      </div>
+
+      <div id="payment-status"></div>
+
+      <div id="chat-section">
+        <div id="chat-header">Chat dengan Driver</div>
+        <div id="chat-box"></div>
+        <div id="chat-input-container">
+          <input type="text" id="chat-input" placeholder="Ketik pesan..." />
+          <button id="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let paymentMethod = 'cash';
+    let driverName = '';
+    let journeyCompleted = false;
+
+    // Splash → Login
+    setTimeout(() => {
+      document.getElementById('splash').style.display = 'none';
+      document.getElementById('login').style.display = 'flex';
+    }, 1500);
+
+    function login() {
+      const phone = document.getElementById('phone').value.trim();
+      const phoneRegex = /^(08|\+628|628)\d{8,11}$/;
+      if (!phone) { alert('Nomor HP tidak boleh kosong.'); return; }
+      let normalized = phone;
+      if (phone.startsWith('+628')) normalized = '08' + phone.slice(4);
+      else if (phone.startsWith('628')) normalized = '08' + phone.slice(3);
+      if (!phoneRegex.test('0' + normalized.slice(1))) {
+        alert('Masukkan nomor HP yang valid (contoh: 081234567890).');
+        return;
+      }
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+    }
+
+    function selectPayment(method) {
+      paymentMethod = method;
+      document.getElementById('cash-btn').classList.toggle('active', method === 'cash');
+      document.getElementById('qris-btn').classList.toggle('active', method === 'qris');
+    }
+
+    function bookRide() {
+      const pickup = document.getElementById('pickup').value.trim();
+      const destination = document.getElementById('destination').value.trim();
+      if (!pickup || !destination) {
+        alert('Mohon isi lokasi jemput dan tujuan.');
+        return;
+      }
+
+      const distance = Math.floor(Math.random() * 15) + 1;
+      const basePrice = 4000;
+      const pricePerKm = 2000;
+      const estimatedPrice = basePrice + (distance * pricePerKm);
+
+      const methodText = paymentMethod === 'qris' ? 'QRIS' : 'Tunai (Cash)';
+
+      document.getElementById('result').innerHTML = `
+        <p>📍 Dari: <strong>${pickup}</strong></p>
+        <p>🏁 Tujuan: <strong>${destination}</strong></p>
+        <p>📏 Jarak: <strong>${distance} km</strong></p>
+        <p>💰 Estimasi Harga: <strong>Rp${estimatedPrice.toLocaleString('id-ID')}</strong></p>
+        <p>💳 Metode: <strong>${methodText}</strong></p>
+        <button class="main-btn" style="margin-top:12px;" onclick="findDriver(${estimatedPrice})">Cari Driver</button>
+      `;
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('tracking').style.display = 'none';
+      document.getElementById('payment-status').style.display = 'none';
+      document.getElementById('chat-section').style.display = 'none';
+      journeyCompleted = false;
+    }
+
+    function findDriver(price) {
+      const drivers = ['Raka', 'Dani', 'Lina', 'Fajar', 'Sari'];
+      driverName = drivers[Math.floor(Math.random() * drivers.length)];
+      const plat = `B ${Math.floor(Math.random() * 9000) + 1000} XYZ`;
+
+      document.getElementById('driverInfo').innerHTML = `
+        🚲 Driver: <strong>${driverName}</strong><br>
+        🪪 Plat: <strong>${plat}</strong><br>
+        💬 Sedang mengayuh ke lokasimu...
+      `;
+      document.getElementById('tracking').style.display = 'block';
+      document.getElementById('chat-section').style.display = 'block';
+      document.getElementById('chat-box').innerHTML = '';
+      addMessage(`${driverName}: Halo! Saya sedang menuju lokasi Anda.`, 'received');
+      simulateTracking();
+    }
+
+    function simulateTracking() {
+      let percent = 0;
+      const progress = document.getElementById('progress');
+      const interval = setInterval(() => {
+        percent += 2;
+        progress.style.width = percent + '%';
+        if (percent >= 100) {
+          clearInterval(interval);
+          journeyCompleted = true;
+          document.getElementById('driverInfo').innerHTML += '<br>✅ Sampai di tujuan!';
+          
+          // Tampilkan status pembayaran
+          const paymentStatus = document.getElementById('payment-status');
+          if (paymentMethod === 'qris') {
+            paymentStatus.innerHTML = `<div class="payment-status status-success">✅ Pembayaran QRIS berhasil!</div>`;
+            paymentStatus.style.display = 'block';
+          } else {
+            paymentStatus.innerHTML = `
+              <div class="payment-status status-waiting">Menunggu konfirmasi pembayaran tunai...</div>
+              <button class="main-btn" style="margin-top:10px;" onclick="confirmCashPayment()">Konfirmasi Pembayaran (Driver)</button>
+            `;
+            paymentStatus.style.display = 'block';
+          }
+        }
+      }, 200);
+    }
+
+    function confirmCashPayment() {
+      if (!journeyCompleted) {
+        alert('Perjalanan belum selesai!');
+        return;
+      }
+      document.getElementById('payment-status').innerHTML = `
+        <div class="payment-status status-success">✅ Pembayaran tunai diterima!</div>
+      `;
+    }
+
+    function addMessage(text, type) {
+      const chatBox = document.getElementById('chat-box');
+      const msgDiv = document.createElement('div');
+      msgDiv.classList.add('message', type);
+      msgDiv.textContent = text;
+      chatBox.appendChild(msgDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      addMessage('Anda: ' + text, 'sent');
+      input.value = '';
+
+      // Simulasi balasan otomatis dari driver
+      setTimeout(() => {
+        const replies = [
+          'Siap!',
+          'Sedang di perjalanan ya.',
+          'Oke, nanti saya kabari lagi.',
+          'Terima kasih!',
+          'Sampai sebentar lagi.'
+        ];
+        const reply = replies[Math.floor(Math.random() * replies.length)];
+        addMessage(`${driverName}: ${reply}`, 'received');
+      }, 1000 + Math.random() * 2000);
+    }
+
+    document.getElementById('chat-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+  </script>
+</body>
+</html>
+
